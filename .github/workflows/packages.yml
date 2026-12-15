@@ -1,0 +1,37 @@
+name: Windows x64 packages
+on:
+  push:
+    branches: [codex/shortcut-workflow]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+      - name: Restore
+        run: nuget restore CP_Main_10.sln
+      - name: Build
+        run: msbuild CP_Main_10.sln /m /p:PlatformToolset=v143 /p:Configuration=Release /p:Platform=x64 /v:minimal
+      - name: Package
+        run: |
+          $env:VERSION_FILENAME = "moriro_x64_$env:GITHUB_RUN_NUMBER"
+          DittoSetup\rcedit-x64.exe Release64\Ditto.exe --set-file-version "3.25.113.$env:GITHUB_RUN_NUMBER" --set-product-version "3.25.113.$env:GITHUB_RUN_NUMBER"
+          if ($LASTEXITCODE) { throw 'Version update failed' }
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          & $compiler DittoSetup\DittoSetup_10.iss
+          if ($LASTEXITCODE) { throw 'Installer failed' }
+          DittoSetup\BuildPortableZIP.bat "DittoPortable_$env:VERSION_FILENAME" bit64
+          if ($LASTEXITCODE) { throw 'ZIP failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ditto-x64
+          path: |
+            DittoSetup/Output/*.exe
+            DittoSetup/Output/*.zip
+          if-no-files-found: error
