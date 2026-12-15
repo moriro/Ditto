@@ -15,6 +15,7 @@ public static class DialogTest {
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr window, int id);
     [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+    [DllImport("user32.dll")] static extern IntPtr GetLastActivePopup(IntPtr window);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, int msg, int w, int l);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr window, int msg, int w, string text);
     [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr window, int msg, int w, int l, int flags, int ms, out IntPtr result);
@@ -30,6 +31,7 @@ public static class DialogTest {
                         return window;
                 } else if (control == 0 || GetDlgItem(window, control) != IntPtr.Zero) return window;
             }
+            if (i==95) Console.WriteLine("Still waiting for " + cls + " with control " + control);
             Thread.Sleep(100);
         }
         throw new Exception("Missing window " + cls + " control " + control);
@@ -74,11 +76,15 @@ public static class DialogTest {
         Click(page,2132);
         Check((int)Send(combo,0x146)==2 && !IsWindowEnabled(Control(page,2132)),"only one draft slot");
         Send(key,1024+1,0x72); // F3 belongs to Show Description, hidden by the filter
-        PostMessage(Control(page,1040),0xf5,0,0);
-        IntPtr warning = Find(pid,"#32770",0xFFFF);
+        Check((int)Send(key,1024+2)==0x72, "F3 recorded");
+        var assignment = System.Threading.Tasks.Task.Run(() => Click(page,1040));
+        Thread.Sleep(650);
+        IntPtr warning = GetLastActivePopup(sheet);
+        Console.WriteLine("Sheet {0}, popup {1}, sheet active {2}, page active {3}, completed {4}",sheet,warning,IsWindowEnabled(sheet),IsWindowEnabled(page),assignment.IsCompleted);
+        if (warning==sheet || warning==IntPtr.Zero) warning = Find(pid,"#32770",0xFFFF);
         Check(warning!=sheet && (!IsWindowEnabled(page) || !IsWindowEnabled(sheet)),"reject conflicts with filtered-out actions");
         Click(warning,1);
-        Thread.Sleep(150);
+        assignment.Wait();
         Send(key,1024+1,0x78);
         Click(page,2146);
         IntPtr second = Control(page,2025);
