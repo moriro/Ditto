@@ -1,6 +1,6 @@
 # Ditto 快捷键增强版 · Windows x64
 
-这是 [moriro/Ditto](https://github.com/moriro/Ditto/tree/codex/shortcut-workflow) 的非官方分支，基于上游 `a80fd35`。从 [Windows x64 packages](https://github.com/moriro/Ditto/actions/workflows/packages.yml?query=branch%3Acodex%2Fshortcut-workflow) 中选择通过验证的构建，下载 **Ditto-x64**。本分支的程序和安装包未签名。下方原版介绍中的下载、签名信息仅适用于上游。
+这是 [moriro/Ditto](https://github.com/moriro/Ditto/tree/codex/shortcut-workflow) 的非官方分支，基于上游 `a80fd35`。[下载 3.25.113.4 安装版和便携版](https://github.com/moriro/Ditto/actions/runs/49637515098/artifacts/16925268017)（GitHub Actions 临时制品，需要登录）。[查看同一制品的复测结果](https://github.com/moriro/Ditto/actions/runs/49638935520)。本分支的程序和安装包未签名。下方原版介绍中的下载、签名信息仅适用于上游。
 
 - **便携版**。将 `DittoPortable_moriro_x64_*.zip` 完整解压到可写目录，打开 `Ditto\Ditto.exe`。保留同目录下的 `portable` 文件。设置会写入 `Ditto.Settings`。
 - **安装版**。运行 `DittoSetup_moriro_x64_*.exe`。沿用原版安装目录和配置。已有 Ditto 时，建议先备份数据库和设置，再退出旧版本。
