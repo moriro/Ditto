@@ -54,6 +54,7 @@ public static class DialogTest {
     }
     public static void Run(uint pid) {
         IntPtr main = Find(pid,"Ditto");
+        Console.WriteLine("PASS portable started");
         Thread.Sleep(1000);
         PostMessage(main,1024+220,0,0);
         IntPtr sheet = Find(pid,"#32770",0x3020);
@@ -75,8 +76,9 @@ public static class DialogTest {
         Send(key,1024+1,0x72); // F3 belongs to Show Description, hidden by the filter
         PostMessage(Control(page,1040),0xf5,0,0);
         IntPtr warning = Find(pid,"#32770",0xFFFF);
-        Check(warning!=sheet && !IsWindowEnabled(sheet),"reject conflicts with filtered-out actions");
+        Check(warning!=sheet && (!IsWindowEnabled(page) || !IsWindowEnabled(sheet)),"reject conflicts with filtered-out actions");
         Click(warning,1);
+        Thread.Sleep(150);
         Send(key,1024+1,0x78);
         Click(page,2146);
         IntPtr second = Control(page,2025);

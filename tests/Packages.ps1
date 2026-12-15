@@ -7,6 +7,7 @@ $zip = (Get-Item DittoSetup\Output\DittoPortable_*.zip).FullName
 $install = Join-Path $env:RUNNER_TEMP 'Installed'
 $portable = Join-Path $env:RUNNER_TEMP 'Portable'
 Expand-Archive $zip $portable
+$portable = Join-Path $portable Ditto
 if (!(Test-Path "$portable\portable")) { throw 'Missing portable marker' }
 $options = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="" /DIR="{0}"' -f $install
 $process = Start-Process $setup -ArgumentList $options -WindowStyle Hidden -PassThru -Wait
