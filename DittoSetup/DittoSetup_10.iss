@@ -1,8 +1,8 @@
 #define MyAppName               "Ditto"
 #define MyAppVersion            GetFileVersion("..\Release64\Ditto.exe")
 #define MyAppVerName            MyAppName + " " + MyAppVersion
-#define MyAppPublisher          "Scott Brogden"
-#define MyAppSupportURL         "ditto-cp.sourceforge.net"
+#define MyAppPublisher          "moriro (unofficial Ditto fork)"
+#define MyAppSupportURL         "https://github.com/moriro/Ditto/tree/codex/shortcut-workflow"
 #define MyAppCopyrighEndYear    GetDateTimeString('yyyy','','')
 #define MyOutputBaseFilename    "DittoSetup_" + GetEnv('VERSION_FILENAME')
  
@@ -99,6 +99,7 @@ Name: RunAtStartup; Description: {cm:RunDittoOnStartup}
 Name: AddFireWallException; Description: {cm:AddFirewallException};  Flags: unchecked
 
 [Files]
+Source: ..\LICENSE; DestDir: {app}; DestName: LICENSE.txt; Flags: ignoreversion
 Source: ..\Release64\Ditto.exe; DestDir: {app}; DestName: Ditto.exe; Flags: ignoreversion; AfterInstall: AddProgramToFirewall(ExpandConstant('{app}\Ditto.exe'), 'Ditto_FromInstaller_64');
 Source: ..\Release64\ICU_Loader.dll; DestDir: {app}; Flags: ignoreversion
 Source: ..\Release64\Addins\DittoUtil.dll; DestDir: {app}\Addins; Flags: ignoreversion
@@ -119,7 +120,7 @@ Name: {group}\Ditto; Filename: {app}\Ditto.exe
 Name: {group}\{cm:UninstallDitto}; Filename: {uninstallexe}
 
 [Run]
-Filename: {app}\Ditto.exe; Description: {cm:LaunchDitto}; Flags: nowait postinstall
+Filename: {app}\Ditto.exe; Description: {cm:LaunchDitto}; Flags: nowait postinstall skipifsilent
 Filename: https://github.com/sabrogden/Ditto/wiki; Description: {cm:ViewHelp}; Flags: nowait postinstall skipifsilent shellexec unchecked
 Filename: https://github.com/sabrogden/Ditto/releases; Description: {cm:ViewChangeHistory}; Flags: nowait postinstall skipifsilent shellexec unchecked
 

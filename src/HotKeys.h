@@ -74,6 +74,7 @@ public:
 	// profile load / save
 	void LoadAllKeys();
 	void SaveAllKeys();
+	bool ApplyChanges(ARRAY& previous, CString& error);
 
 	void RegisterAll(bool bMsgOnError = false);
 	void UnregisterAll(bool bMsgOnError = false, bool bOnShowDitto = false);

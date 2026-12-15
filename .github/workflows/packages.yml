@@ -16,6 +16,8 @@ jobs:
       - name: Restore
         run: nuget restore CP_Main_10.sln
       - name: Build
+        env:
+          CL: /MP3
         run: msbuild CP_Main_10.sln /m /p:PlatformToolset=v143 /p:Configuration=Release /p:Platform=x64 /v:minimal
       - name: Package
         run: |
@@ -35,3 +37,5 @@ jobs:
             DittoSetup/Output/*.exe
             DittoSetup/Output/*.zip
           if-no-files-found: error
+      - name: Verify both distributions
+        run: .\tests\Packages.ps1

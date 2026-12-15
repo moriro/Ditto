@@ -425,6 +425,18 @@
 		<Item English_Text = "Quick Paste Keyboard" ID = "QuickPasteKeyboardTitle">快速粘贴按键</Item>
 
 		<Item English_Text = "Hot Key" ID = "QPHotKey">热键</Item>
+		<Item English_Text = "Find command or shortcut (Ctrl+F)" ID = "QPFilter">搜索命令或快捷键 (Ctrl+F)</Item>
+		<Item English_Text = "Reset all Quick Paste shortcuts, including scripts?" ID = "QPResetAll">要重置所有快速粘贴快捷键吗？脚本快捷键也会被清除。</Item>
+		<Item English_Text = "Shortcut already assigned to" ID = "QPConflict">快捷键已被占用，所属命令</Item>
+		<Item English_Text = "Enter a key for each enabled step. Use Remove to clear a shortcut." ID = "QPIncomplete">请为每个已启用的步骤设置按键。要清除快捷键，请点击“移除”。</Item>
+		<Item English_Text = "New shortcut" ID = "QPNew">新快捷键</Item>
+		<Item English_Text = "No matching commands" ID = "QPNone">没有匹配的命令</Item>
+		<Item English_Text = "Windows could not register this shortcut" ID = "HKUnavailable">Windows 无法注册此快捷键</Item>
+		<Item English_Text = "Duplicate global shortcut" ID = "HKConflict">全局快捷键重复</Item>
+		<Item English_Text = "Click" ID = "QPSingle">单击</Item>
+		<Item English_Text = "Double Click" ID = "QPDouble">双击</Item>
+		<Item English_Text = "Right Click" ID = "QPRight">右键单击</Item>
+		<Item English_Text = "Middle Click" ID = "QPMiddle">中键单击</Item>
 		<Item English_Text = "Command" ID = "QPCommand">命令</Item>
 
 		//ID changed from "top_most"
@@ -553,9 +565,11 @@
 	</Ditto_DeleteClipData>
 
 	<Ditto_Options_Quick_Paste_Keyboard>
+		<Item English_Text = "Reset selected" ID = "2177">重置所选命令</Item>
+		<Item English_Text = "Choose a shortcut, click Assign, then OK." ID = "2178">设置按键后先点“分配”，再点“确定”。</Item>
 		<Item English_Text = "Quick Paste Keyboard" ID = "-1" PropertyPage = "true">快速粘贴按键</Item>
 
-		<Item English_Text = "Reset" ID = "2144">重置</Item>
+		<Item English_Text = "Reset all" ID = "2144">重置全部</Item>
 		<Item English_Text = "Shortcuts for selected command:" ID = "2148">所选命令的快捷键:</Item>
 		<Item English_Text = "Remove" ID = "2124">移除</Item>
 		<Item English_Text = "Add" ID = "2132">添加</Item>

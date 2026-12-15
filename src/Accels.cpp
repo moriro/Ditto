@@ -31,6 +31,7 @@ void CAccels::AddAccel(DWORD cmd, DWORD key, DWORD key2, CString refData)
 void CAccels::RemoveAll()
 {
 	m_multiMap.clear();
+	CancelSequence();
 }
 
 CString CAccels::GetCmdKeyText(DWORD cmd, CString refData)
@@ -62,87 +63,59 @@ CString CAccels::GetCmdKeyText(DWORD cmd, CString refData)
 	return cmdShortcutText;
 }
 
-bool CAccels::OnMsg(MSG *pMsg, CAccel &a)
-{    
-	if((pMsg->message != WM_KEYDOWN && pMsg->message != WM_SYSKEYDOWN))
-	{
-		return NULL;
-	}
+void CAccels::CancelSequence()
+{
+	m_activeFirstKey = 0;
+	m_firstMapTick = 0;
+}
 
-	// bit 30 (0x40000000) is 1 if this is NOT the first msg of the key
-	//  i.e. auto-repeat may cause multiple msgs of the same key
-	if((pMsg->lParam &0x40000000) && m_handleRepeatKeys == false)
-	{
-		return NULL;
-	}
-
+bool CAccels::OnMsg(MSG* msg, CAccel& a, bool* prefix)
+{
+	a = CAccel();
+	if (prefix)
+		*prefix = false;
+	if (!msg || (msg->message != WM_KEYDOWN && msg->message != WM_SYSKEYDOWN))
+		return false;
+	if ((msg->lParam & 0x40000000) && !m_handleRepeatKeys)
+		return false;
 	m_handleRepeatKeys = false;
 
-    if(!pMsg)
-    {
-        return NULL;
-    }
-
-    const BYTE vkey = LOBYTE(pMsg->wParam);
-	BYTE mod = 0;
-	if (m_checkModifierKeys)
+	const BYTE vk = LOBYTE(msg->wParam);
+	// Changing modifiers between strokes must not cancel the sequence.
+	if (vk == VK_SHIFT || vk == VK_CONTROL || vk == VK_MENU || vk == VK_LWIN || vk == VK_RWIN)
+		return false;
+	const DWORD key = MAKEWORD(vk, m_checkModifierKeys ? GetKeyStateModifiers() : 0);
+	const auto now = GetTickCount64();
+	if (m_activeFirstKey && now - m_firstMapTick < CGetSetOptions::m_doubleKeyStrokeTimeout)
 	{
-		mod = GetKeyStateModifiers();
-	}
-    const DWORD key = ACCEL_MAKEKEY(vkey, mod);
-
-    //CString cs;
-    //cs.Format(_T("Key: %d, Mod: %d, vkey: %d, diff: %d\r\n"), key, mod, vkey, (GetTickCount() - m_firstMapTick));
-    //OutputDebugString(cs);
-		
-	if (m_firstMapTick != 0 &&
-		(GetTickCount64() - m_firstMapTick) < CGetSetOptions::m_doubleKeyStrokeTimeout)
-	{
-		pair<multimap<DWORD, CAccel>::iterator, multimap<DWORD, CAccel>::iterator> ppp;
-		ppp = m_multiMap.equal_range(m_activeFirstKey);
-
-		for (multimap<DWORD, CAccel>::iterator it2 = ppp.first; it2 != ppp.second; ++it2)
+		auto range = m_multiMap.equal_range(m_activeFirstKey);
+		CancelSequence();
+		for (auto it = range.first; it != range.second; ++it)
 		{
-			if (key == it2->second.Key2)
+			if (it->second.Key2 == key)
 			{
-				a = (*it2).second;
-				m_firstMapTick = 0;
-				m_activeFirstKey = 0;
+				a = it->second;
 				return true;
 			}
 		}
+		// Retry a mismatched stroke as a new shortcut.
 	}
-	else
+
+	CancelSequence();
+	auto range = m_multiMap.equal_range(key);
+	for (auto it = range.first; it != range.second; ++it)
 	{
-		m_firstMapTick = 0;
-		m_activeFirstKey = 0;
-
-		pair<multimap<DWORD, CAccel>::iterator, multimap<DWORD, CAccel>::iterator> ppp;
-		ppp = m_multiMap.equal_range(key);
-
-		for (multimap<DWORD, CAccel>::iterator it2 = ppp.first; it2 != ppp.second; ++it2)
+		if (!it->second.Key2)
+			a = it->second;
+		else
 		{
-			if (it2->second.Key2 == 0)
-			{
-				a = (*it2).second;
-				//return now as a another command could have a second key defined
-				//if they don't press the second key this will be handled by a timer on the outside				
-			}
-			else
-			{
-				m_activeFirstKey = key;
-				m_firstMapTick = GetTickCount64();
-				break;
-			}
-		}
-
-		if (a.Cmd > 0 && m_activeFirstKey == 0)
-		{
-			return true;
+			m_activeFirstKey = key;
+			m_firstMapTick = now;
 		}
 	}
-
-    return false;
+	if (prefix)
+		*prefix = m_activeFirstKey != 0;
+	return a.Cmd && !m_activeFirstKey;
 }
 
 bool CAccels::ContainsKey(int vKey)

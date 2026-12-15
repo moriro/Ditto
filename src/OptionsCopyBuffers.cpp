@@ -113,6 +113,13 @@ BOOL COptionsCopyBuffers::OnApply()
 	theApp.m_pPasteBuffer5->CopyFromCtrl(m_PasteBuffer5, m_hWnd, IDC_WIN_PASTE_5);
 	theApp.m_pCutBuffer5->CopyFromCtrl(m_CutBuffer5, m_hWnd, IDC_WIN_CUT_5);
 
+	CString error;
+	if (!g_HotKeys.ApplyChanges(keys, error))
+	{
+		MessageBox(error, _T("Ditto"), MB_ICONWARNING);
+		return FALSE;
+	}
+
 	CCopyBufferItem Item;
 	CGetSetOptions::GetCopyBufferItem(0, Item);
 	Item.m_bPlaySoundOnCopy = IsDlgButtonChecked(IDC_PLAY_SOUND_1);
@@ -133,25 +140,6 @@ BOOL COptionsCopyBuffers::OnApply()
 	CGetSetOptions::GetCopyBufferItem(4, Item);
 	Item.m_bPlaySoundOnCopy = IsDlgButtonChecked(IDC_PLAY_SOUND_5);
 	CGetSetOptions::SetCopyBufferItem(4, Item);
-
-	INT_PTR x;
-	INT_PTR y;
-	ARRAY NewKeys;
-	g_HotKeys.GetKeys(NewKeys);
-
-	if(g_HotKeys.FindFirstConflict(NewKeys, &x, &y))
-	{
-		CString str =  g_HotKeys.ElementAt(x)->GetName();
-		str += " and ";
-		str += g_HotKeys.ElementAt(y)->GetName();
-		str += " cannot be the same.";
-		MessageBox(str);
-		g_HotKeys.SetKeys(keys); // restore the original values
-		return FALSE;
-	}
-
-	g_HotKeys.SaveAllKeys();
-	g_HotKeys.RegisterAll(true);
 
 	return CPropertyPage::OnApply();
 }

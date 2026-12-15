@@ -425,6 +425,18 @@
 		<Item English_Text = "Quick Paste Keyboard" ID = "QuickPasteKeyboardTitle"></Item>
 		
 		<Item English_Text = "Hot Key" ID = "QPHotKey"></Item>
+		<Item English_Text = "Find command or shortcut (Ctrl+F)" ID = "QPFilter"></Item>
+		<Item English_Text = "Reset all Quick Paste shortcuts, including scripts?" ID = "QPResetAll"></Item>
+		<Item English_Text = "Shortcut already assigned to" ID = "QPConflict"></Item>
+		<Item English_Text = "Enter a key for each enabled step. Use Remove to clear a shortcut." ID = "QPIncomplete"></Item>
+		<Item English_Text = "New shortcut" ID = "QPNew"></Item>
+		<Item English_Text = "No matching commands" ID = "QPNone"></Item>
+		<Item English_Text = "Windows could not register this shortcut" ID = "HKUnavailable"></Item>
+		<Item English_Text = "Duplicate global shortcut" ID = "HKConflict"></Item>
+		<Item English_Text = "Click" ID = "QPSingle"></Item>
+		<Item English_Text = "Double Click" ID = "QPDouble"></Item>
+		<Item English_Text = "Right Click" ID = "QPRight"></Item>
+		<Item English_Text = "Middle Click" ID = "QPMiddle"></Item>
 		<Item English_Text = "Command" ID = "QPCommand"></Item>
 		
 		//ID changed from "top_most"
@@ -553,9 +565,11 @@
 	</Ditto_DeleteClipData>
 	
 	<Ditto_Options_Quick_Paste_Keyboard>
+		<Item English_Text = "Reset selected" ID = "2177"></Item>
+		<Item English_Text = "Choose a shortcut, click Assign, then OK." ID = "2178"></Item>
 		<Item English_Text = "Quick Paste Keyboard" ID = "-1" PropertyPage = "true"></Item>
 		
-		<Item English_Text = "Reset" ID = "2144"></Item>
+		<Item English_Text = "Reset all" ID = "2144"></Item>
 		<Item English_Text = "Shortcuts for selected command:" ID = "2148"></Item>
 		<Item English_Text = "Remove" ID = "2124"></Item>
 		<Item English_Text = "Add" ID = "2132"></Item>

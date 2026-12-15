@@ -38,6 +38,7 @@ copy "%WINDIR%\System32\mfc140u.dll" Ditto\mfc140u.dll
 
 :skipBit64
 
+copy ..\LICENSE Ditto\LICENSE.txt
 copy Changes.txt Ditto\Changes.txt
 
 copy portable Ditto\portable

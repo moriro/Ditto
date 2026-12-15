@@ -46,8 +46,10 @@ public:
 
     // handles a key's first WM_KEYDOWN or WM_SYSKEYDOWN message.
     // it uses GetKeyState to test for modifiers.
-    // returns a pointer to the internal CAccel if it matches the given key or NULL
-    bool OnMsg(MSG *pMsg, CAccel &a);
+    // A pending prefix may also have a single-key fallback in a.
+    bool OnMsg(MSG *pMsg, CAccel &a, bool* prefix = nullptr);
+	void CancelSequence();
+	bool HasPendingSequence() const { return m_activeFirstKey != 0; }
 
 	bool ContainsKey(int vKey);
 

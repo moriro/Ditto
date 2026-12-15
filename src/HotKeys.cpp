@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "HotKeys.h"
+#include "CP_Main.h"
 #include "Options.h"
 #include "Misc.h"
 #include "SendKeys.h"
@@ -434,6 +435,42 @@ void CHotKeys::SaveAllKeys()
 	{
 		ElementAt(i)->SaveKey();
 	}
+}
+
+// The controls have staged keys in memory. Register changed keys before
+// persisting anything, so a failed Windows registration can be rolled back.
+bool CHotKeys::ApplyChanges(ARRAY& previous, CString& error)
+{
+	INT_PTR x, y;
+	if (FindFirstConflict(&x, &y))
+	{
+		error = theApp.m_Language.GetString("HKConflict", "Duplicate global shortcut") +
+			_T("\n") + ElementAt(x)->GetHotKeyDisplay() + _T("\n") +
+			ElementAt(x)->GetName() + _T(" / ") + ElementAt(y)->GetName();
+	}
+	else
+	{
+		for (INT_PTR i = 0; i < GetSize(); ++i)
+		{
+			auto key = ElementAt(i);
+			if (key->GetKey() && key->GetKey() != previous[i] && !key->Register())
+			{
+				error = theApp.m_Language.GetString("HKUnavailable", "Windows could not register this shortcut") +
+					_T("\n") + key->GetName() + _T(" - ") + key->GetHotKeyDisplay();
+				break;
+			}
+		}
+	}
+
+	if (!error.IsEmpty())
+	{
+		SetKeys(previous);
+		RegisterAll();
+		return false;
+	}
+	SaveAllKeys();
+	RegisterAll(true);
+	return true;
 }
 
 void CHotKeys::RegisterAll(bool bMsgOnError)

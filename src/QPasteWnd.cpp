@@ -538,6 +538,8 @@ void CQPasteWnd::LoadShortcuts()
 	m_modifierKeyActions.AddAccel(ActionEnums::MODIFIER_ACTVE_MOVEFIRST, VK_HOME);
 	m_modifierKeyActions.AddAccel(ActionEnums::MODIFIER_ACTVE_MOVELAST, VK_END);
 
+	KillTimer(TIMER_DO_ACTION);
+	m_timerAction = CAccel();
 	m_actions.RemoveAll();
 	m_toolTipActions.RemoveAll();
 
@@ -569,11 +571,7 @@ void CQPasteWnd::LoadShortcuts()
 					//always add a shift variation to show description F3 so it will search backwards in the text search
 					if (action == ActionEnums::SHOWDESCRIPTION)
 					{
-						int shift = HOTKEYF_SHIFT;
-						if ((HIBYTE(a) & HOTKEYF_SHIFT))
-						{
-							shift = 0;
-						}
+						int shift = HIBYTE(a) ^ HOTKEYF_SHIFT;
 
 						m_actions.AddAccel(action, ACCEL_MAKEKEY(LOBYTE(a), shift), b);
 					}
@@ -588,11 +586,7 @@ void CQPasteWnd::LoadShortcuts()
 
 						if (action == ActionEnums::SHOWDESCRIPTION)
 						{
-							int shift = HOTKEYF_SHIFT;
-							if ((HIBYTE(a) & HOTKEYF_SHIFT))
-							{
-								shift = 0;
-							}
+							int shift = HIBYTE(a) ^ HOTKEYF_SHIFT;
 
 							m_toolTipActions.AddAccel(action, ACCEL_MAKEKEY(LOBYTE(a), shift), b);
 						}
@@ -865,7 +859,7 @@ void CQPasteWnd::OnActivate(UINT nState, CWnd* pWndOther, BOOL bMinimized)
 
 BOOL CQPasteWnd::HideQPasteWindow(bool releaseFocus, BOOL clearSearchData)
 {
-	if (clearSearchData = -1)
+	if (clearSearchData == -1)
 	{
 		if ((CGetSetOptions::m_maintainSearchView || CGetSetOptions::m_refreshViewAfterPasting == false) &&
 			m_strSearch != _T(""))
@@ -893,6 +887,10 @@ BOOL CQPasteWnd::HideQPasteWindow(bool releaseFocus, BOOL clearSearchData)
 		m_bStopQuery = true;
 	}
 
+	KillTimer(TIMER_DO_ACTION);
+	m_timerAction = CAccel();
+	m_actions.CancelSequence();
+	m_toolTipActions.CancelSequence();
 	theApp.m_bShowingQuickPaste = false;
 
 	//needs to be before we hide our window - inorder to set focus to another window we need to be the foreground window
@@ -3127,16 +3125,22 @@ bool CQPasteWnd::CheckActions(MSG* pMsg)
 
 	if (ret == false)
 	{
-		if (m_actions.OnMsg(pMsg, a))
+		bool prefix = false;
+		bool matched = m_actions.OnMsg(pMsg, a, &prefix);
+		if (matched || prefix || (m_timerAction.Cmd && !m_actions.HasPendingSequence()))
 		{
 			KillTimer(TIMER_DO_ACTION);
-			ret = DoAction(a);
+			m_timerAction = CAccel();
 		}
-		else if (a.Cmd > 0)
+		if (matched)
+			ret = DoAction(a);
+		else if (prefix)
 		{
-			m_timerAction = a;
-			SetTimer(TIMER_DO_ACTION, CGetSetOptions::m_doubleKeyStrokeTimeout, NULL);
-
+			if (a.Cmd)
+			{
+				m_timerAction = a;
+				SetTimer(TIMER_DO_ACTION, CGetSetOptions::m_doubleKeyStrokeTimeout, NULL);
+			}
 			ret = true;
 		}
 	}
@@ -6586,6 +6590,7 @@ void CQPasteWnd::OnTimer(UINT_PTR nIDEvent)
 	{
 		KillTimer(TIMER_DO_ACTION);
 
+		m_actions.CancelSequence();
 		OutputDebugString(StrF(_T("DoActionTimer, cmd: %d"), m_timerAction.Cmd));
 
 		if (m_timerAction.Cmd > 0)

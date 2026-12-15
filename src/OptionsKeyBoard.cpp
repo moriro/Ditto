@@ -119,12 +119,6 @@ BOOL COptionsKeyBoard::OnWizardFinish()
 
 BOOL COptionsKeyBoard::OnApply()
 {
-	CGetSetOptions::SetSendPasteOnFirstTenHotKeys(m_btSendPaste.GetCheck());
-	CGetSetOptions::SetMoveClipsOnGlobal10(m_btMoveClipOnGlobal10.GetCheck());
-	CGetSetOptions::SetUseUISelectedGroupForLastTenCopies(m_UseUiGroupForLastTen.GetCheck());
-					
-	INT_PTR x,y;
-	CString str;
 	ARRAY keys;
 	
 	g_HotKeys.GetKeys( keys ); // save old keys just in case new ones are invalid
@@ -147,23 +141,17 @@ BOOL COptionsKeyBoard::OnApply()
 	theApp.m_pSaveClipboard->CopyFromCtrl(m_saveClipboardHotKey, m_hWnd, IDC_CHECK_WIN_SAVE_CLIPBOARD);
 	theApp.m_pCopyAndSaveClipboard->CopyFromCtrl(m_copyAndSaveClipboardCtrl, m_hWnd, IDC_CHECK_WIN_COPY_SAVE_CLIPBOARD);
 
-	ARRAY NewKeys;
-	g_HotKeys.GetKeys(NewKeys);
-	
-	if(g_HotKeys.FindFirstConflict(NewKeys, &x, &y))
+	CString error;
+	if (!g_HotKeys.ApplyChanges(keys, error))
 	{
-		str =  g_HotKeys.ElementAt(x)->GetName();
-		str += " and ";
-		str += g_HotKeys.ElementAt(y)->GetName();
-		str += " cannot be the same.";
-		MessageBox(str);
-		g_HotKeys.SetKeys(keys); // restore the original values
+		MessageBox(error, _T("Ditto"), MB_ICONWARNING);
 		return FALSE;
 	}
-	
-	g_HotKeys.SaveAllKeys();
-	g_HotKeys.RegisterAll(true);
-	
+
+	CGetSetOptions::SetSendPasteOnFirstTenHotKeys(m_btSendPaste.GetCheck());
+	CGetSetOptions::SetMoveClipsOnGlobal10(m_btMoveClipOnGlobal10.GetCheck());
+	CGetSetOptions::SetUseUISelectedGroupForLastTenCopies(m_UseUiGroupForLastTen.GetCheck());
+
 	return CPropertyPage::OnApply();
 }
 
