@@ -21,3 +21,5 @@ foreach ($file in 'Ditto.exe','ICU_Loader.dll','Addins\DittoUtil.dll','mfc140u.d
 $process = Start-Process "$install\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -WindowStyle Hidden -PassThru -Wait
 if ($process.ExitCode -ne 0 -or (Test-Path "$install\Ditto.exe")) { throw 'Uninstall failed' }
 Write-Host 'Setup installation, binary comparison and uninstall passed'
+
+& "$PSScriptRoot\ShortcutDialog.ps1" -Portable $portable

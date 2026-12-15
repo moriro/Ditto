@@ -8,7 +8,6 @@
 #include "ActionEnums.h"
 #include "HotKeys.h"
 #include <algorithm>
-#include <vector>
 
 // CQuickPasteKeyboard dialog
 
@@ -111,6 +110,11 @@ void CQuickPasteKeyboard::LoadItems()
 		load(id--, ActionEnums::PASTE_SCRIPT, script.m_guid,
 			ActionEnums::EnumDescription(ActionEnums::PASTE_SCRIPT) + _T(": ") + script.m_name);
 	}
+	for (const auto& item : m_map)
+		m_sortedIds.push_back(item.first);
+	std::sort(m_sortedIds.begin(), m_sortedIds.end(), [this](int a, int b) {
+		return m_map.at(a).name.CompareNoCase(m_map.at(b).name) < 0;
+	});
 }
 
 static CString SearchText(CString text)
@@ -131,14 +135,8 @@ void CQuickPasteKeyboard::RefreshList()
 	m_refreshing = true;
 	m_list.SetRedraw(FALSE);
 	m_list.DeleteAllItems();
-	std::vector<int> ids;
-	for (const auto& item : m_map)
-		ids.push_back(item.first);
-	std::sort(ids.begin(), ids.end(), [this](int a, int b) {
-		return m_map.at(a).name.CompareNoCase(m_map.at(b).name) < 0;
-	});
 	int selected = 0;
-	for (int id : ids)
+	for (int id : m_sortedIds)
 	{
 		const auto& keys = m_map.at(id);
 		CString text = GetShortCutText(keys);

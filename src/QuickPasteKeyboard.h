@@ -1,6 +1,7 @@
 #pragma once
 #include "afxcmn.h"
 #include "afxwin.h"
+#include <vector>
 
 
 // CQuickPasteKeyboard dialog
@@ -66,6 +67,7 @@ protected:
 	BOOL OnApply() override;
 
 	std::map<int, KeyboardArray> m_map;
+	std::vector<int> m_sortedIds;
 	CString m_csTitle;
 	CHotKeyCtrl m_hotKey1, m_hotKey2;
 	CComboBox m_assignedCombo, m_mouseType1, m_mouseType2;

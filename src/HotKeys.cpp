@@ -65,16 +65,16 @@ CString CHotKey::GetHotKeyDisplayStatic(DWORD dwHotKey)
 	switch (vk)
 	{
 	case VK_MOUSE_CLICK:
-		keyDisplay += "Click";
+		keyDisplay += theApp.m_Language.GetString("QPSingle", "Click");
 		break;
 	case VK_MOUSE_DOUBLE_CLICK:
-		keyDisplay += "Double Click";
+		keyDisplay += theApp.m_Language.GetString("QPDouble", "Double Click");
 		break;
 	case VK_MOUSE_RIGHT_CLICK:
-		keyDisplay += "Right Click";
+		keyDisplay += theApp.m_Language.GetString("QPRight", "Right Click");
 		break;
 	case VK_MOUSE_MIDDLE_CLICK:
-		keyDisplay += "Middle Click";
+		keyDisplay += theApp.m_Language.GetString("QPMiddle", "Middle Click");
 		break;
 	default:
 		keyDisplay += GetVirKeyName(vk);
@@ -453,7 +453,7 @@ bool CHotKeys::ApplyChanges(ARRAY& previous, CString& error)
 		for (INT_PTR i = 0; i < GetSize(); ++i)
 		{
 			auto key = ElementAt(i);
-			if (key->GetKey() && key->GetKey() != previous[i] && !key->Register())
+			if (key->GetKey() && key->GetKey() != (DWORD)previous[(int)i] && !key->Register())
 			{
 				error = theApp.m_Language.GetString("HKUnavailable", "Windows could not register this shortcut") +
 					_T("\n") + key->GetName() + _T(" - ") + key->GetHotKeyDisplay();
