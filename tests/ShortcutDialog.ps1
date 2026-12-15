@@ -26,10 +26,7 @@ public static class DialogTest {
                 uint owner;
                 GetWindowThreadProcessId(window, out owner);
                 if (owner != pid) continue;
-                if (control == 0xFFFF) {
-                    if (GetDlgItem(window,1) != IntPtr.Zero && GetDlgItem(window,0x3020) == IntPtr.Zero)
-                        return window;
-                } else if (control == 0 || GetDlgItem(window, control) != IntPtr.Zero) return window;
+                if (control == 0 || GetDlgItem(window, control) != IntPtr.Zero) return window;
             }
             if (i==95) Console.WriteLine("Still waiting for " + cls + " with control " + control);
             Thread.Sleep(100);
@@ -78,12 +75,12 @@ public static class DialogTest {
         Send(key,1024+1,0x72); // F3 belongs to Show Description, hidden by the filter
         Check((int)Send(key,1024+2)==0x72, "F3 recorded");
         var assignment = System.Threading.Tasks.Task.Run(() => Click(page,1040));
-        Thread.Sleep(650);
+        for (int i=0; i<40 && GetLastActivePopup(sheet)==sheet; i++) Thread.Sleep(75);
         IntPtr warning = GetLastActivePopup(sheet);
-        Console.WriteLine("Sheet {0}, popup {1}, sheet active {2}, page active {3}, completed {4}",sheet,warning,IsWindowEnabled(sheet),IsWindowEnabled(page),assignment.IsCompleted);
-        if (warning==sheet || warning==IntPtr.Zero) warning = Find(pid,"#32770",0xFFFF);
+        Thread.Sleep(150);
+        Check(warning!=IntPtr.Zero && !assignment.IsCompleted,"modal warning appeared");
         Check(warning!=sheet && (!IsWindowEnabled(page) || !IsWindowEnabled(sheet)),"reject conflicts with filtered-out actions");
-        Click(warning,1);
+        Send(warning,0x10); // WM_CLOSE works with both IDOK and IDCANCEL
         assignment.Wait();
         Send(key,1024+1,0x78);
         Click(page,2146);
